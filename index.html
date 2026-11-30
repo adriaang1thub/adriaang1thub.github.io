@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="color-scheme" content="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Security research — adriaang1thub</title>
+<meta name="description" content="Published security advisories credited to adriaang1thub. Coordinated disclosure only.">
+<style>
+  :root { color-scheme: dark; --bg:#07090d; --card:#10141b; --text:#e9ecf3; --muted:#8e98aa; --line:#1f2632; --accent:#7aa8ff;
+          --hero1:#000000; --hero2:#101a3a; --crit:#ff7088; --high:#ffa25e; --med:#ecc94b; --low:#72d39b;
+          --critbg:#3a1420; --highbg:#3a2412; --medbg:#33290b; --lowbg:#12301f; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  header { background:linear-gradient(135deg,var(--hero1),var(--hero2)); color:#fff; padding:56px 16px 84px; }
+  .wrap { max-width:980px; margin:0 auto; }
+  .kicker { text-transform:uppercase; letter-spacing:.14em; font-size:.75rem; opacity:.75; margin:0 0 10px; }
+  h1 { font-size:clamp(1.9rem,4.5vw,2.8rem); line-height:1.12; margin:0 0 12px; letter-spacing:-.02em; text-wrap:balance; }
+  .lede { margin:0; max-width:60ch; opacity:.88; }
+  header a { color:#fff; text-decoration:underline; text-underline-offset:3px; }
+  main { max-width:980px; margin:-52px auto 0; padding:0 16px 64px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px; margin-bottom:16px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px; box-shadow:0 6px 18px rgba(0,0,0,.45); }
+  .stat b { display:block; font-size:2rem; line-height:1.1; font-variant-numeric:tabular-nums; }
+  .stat span { color:var(--muted); font-size:.85rem; }
+  .pipe { background:var(--card); border:1px dashed var(--line); border-radius:14px; padding:14px 18px; margin-bottom:30px; }
+  .pipe h2 { font-size:.78rem; text-transform:uppercase; letter-spacing:.12em; color:var(--muted); margin:0 0 8px; }
+  .prow { display:flex; flex-wrap:wrap; gap:6px 10px; align-items:baseline; padding:3px 0; }
+  .prow b { font-size:1.15rem; min-width:2ch; font-variant-numeric:tabular-nums; }
+  .prow em { font-style:normal; color:var(--muted); font-size:.88rem; margin-left:auto; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px; }
+  .bar h2 { font-size:1.15rem; margin:0 auto 0 0; }
+  .bar label { color:var(--muted); font-size:.88rem; }
+  button { font:inherit; font-size:.88rem; padding:6px 13px; border-radius:999px; cursor:pointer; background:var(--card); color:var(--text); border:1px solid var(--line); }
+  button:hover { border-color:var(--accent); }
+  button[aria-pressed="true"] { background:var(--accent); border-color:var(--accent); color:#fff; }
+  button:focus-visible, a:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  ul { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+  li { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; transition:transform .15s ease, box-shadow .15s ease; }
+  li:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(0,0,0,.55); }
+  @media (prefers-reduced-motion: reduce) { li { transition:none; } li:hover { transform:none; } }
+  .top { display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; }
+  .proj { font-weight:700; font-size:1.12rem; letter-spacing:-.01em; }
+  .pkg { color:var(--muted); font-size:.88rem; }
+  .sev { margin-left:auto; font-weight:700; font-size:.8rem; padding:4px 10px; border-radius:999px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .critical .sev { color:var(--crit); background:var(--critbg); } .high .sev { color:var(--high); background:var(--highbg); }
+  .medium .sev { color:var(--med); background:var(--medbg); }     .low .sev { color:var(--low); background:var(--lowbg); }
+  .title { margin:8px 0 12px; max-width:75ch; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px 16px; color:var(--muted); font-size:.85rem; }
+  .meta code { font:.8rem ui-monospace,SFMono-Regular,Menlo,monospace; overflow-wrap:anywhere; }
+  a { color:var(--accent); text-decoration:none; font-weight:600; } a:hover { text-decoration:underline; }
+  footer { margin-top:36px; color:var(--muted); font-size:.88rem; max-width:70ch; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <p class="kicker">Vulnerability research · coordinated disclosure</p>
+  <h1>Finding the bugs that sit between two parsers</h1>
+  <p class="lede">I report vulnerabilities privately to open-source maintainers and list them here once they are public.
+    Every entry links to the official advisory that credits me.
+    GitHub: <a href="https://github.com/adriaang1thub">adriaang1thub</a></p>
+</div></header>
+<main>
+  <div class="stats" id="stats"></div>
+  <section class="pipe" aria-label="Reports not yet public">
+    <h2>In coordinated disclosure (details withheld until published)</h2>
+    <div id="pipeline"></div>
+  </section>
+  <div class="bar" role="group" aria-label="Sort advisories">
+    <h2>Published advisories</h2>
+    <label>Sort by</label>
+    <button data-sort="severity" aria-pressed="true">Severity</button>
+    <button data-sort="reach" aria-pressed="false">Reach</button>
+    <button data-sort="date" aria-pressed="false">Newest</button>
+  </div>
+  <ul id="list"></ul>
+  <footer>Method: variant analysis of recent fixes and parser differentials. Each finding is reproduced in a local lab
+    with a negative control before it is reported, and only through the project's private channel.</footer>
+</main>
+<script>
+/* ---------------------------------------------------------------------------
+   TO ADD AN ADVISORY: append one object to this list. Nothing else to edit.
+   severity: "critical" | "high" | "medium" | "low"
+   cvss:     number, or null when the maintainer assigned none
+   reach:    1-5, how widely the affected package is used (5 = ecosystem-wide)
+   id:       CVE id when assigned, otherwise the GHSA id
+   --------------------------------------------------------------------------- */
+const ADVISORIES = [
+  { project: "node-tar", pkg: "tar (npm)", id: "GHSA-5mp5-f8vr-fwgg",
+    title: "Oversized PAX header is silently ignored, causing a parser differential that hides archive entries from other tar implementations",
+    severity: "low", cvss: null, vector: "", cwe: "CWE-436", fixed: "8.0.4", published: "2026-11-30", reach: 5,
+    url: "https://github.com/isaacs/node-tar/security/advisories/GHSA-5mp5-f8vr-fwgg" },
+  { project: "json-io", pkg: "com.cedarsoftware:json-io (Maven)", id: "GHSA-q4qh-h993-mhmj",
+    title: "JSON naming javax.swing.JEditorPane makes the reader fetch a URL the sender chooses (SSRF, local file open)",
+    severity: "medium", cvss: 5.8, vector: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:N/A:N", cwe: "CWE-502, CWE-918",
+    fixed: "4.119.0", published: "2026-11-27", reach: 3,
+    url: "https://github.com/jdereg/json-io/security/advisories/GHSA-q4qh-h993-mhmj" },
+  { project: "paperless-ai", pkg: "paperless-ai", id: "GHSA-3755-rvvc-gf25",
+    title: "Quadratic regex stalls the whole server; reachable by non-admin upload and by unauthenticated e-mail intake (incomplete fix)",
+    severity: "medium", cvss: 6.5, vector: "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H", cwe: "CWE-400, CWE-1333",
+    fixed: "4.8.1", published: "2026-11-29", reach: 2,
+    url: "https://github.com/clusterzx/paperless-ai/security/advisories/GHSA-3755-rvvc-gf25" },
+  { project: "Re.Pack", pkg: "@callstack/repack-dev-server (npm)", id: "GHSA-4v4p-vmh4-mwv9",
+    title: "Cross-site request forgery in dev-server devtools endpoints",
+    severity: "medium", cvss: 4.3, vector: "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N", cwe: "CWE-352, CWE-749",
+    fixed: "5.4.5", published: "2026-11-30", reach: 2,
+    url: "https://github.com/callstack/repack/security/advisories/GHSA-4v4p-vmh4-mwv9" }
+];
+
+/* Reports not yet public: counts only, never project names. Update the numbers by hand. */
+const PIPELINE = { accepted: { total: 3, critical: 1, high: 0 }, review: { total: 24, critical: 5, high: 12 } };
+
+const RANK = { critical: 4, high: 3, medium: 2, low: 1 };
+const REACH = ["", "niche", "small", "moderate", "wide", "ecosystem-wide"];
+const SORTS = {
+  severity: (a, b) => RANK[b.severity] - RANK[a.severity] || (b.cvss ?? 0) - (a.cvss ?? 0) || b.reach - a.reach,
+  reach:    (a, b) => b.reach - a.reach || RANK[b.severity] - RANK[a.severity] || (b.cvss ?? 0) - (a.cvss ?? 0),
+  date:     (a, b) => b.published.localeCompare(a.published) || RANK[b.severity] - RANK[a.severity]
+};
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function render(mode) {
+  const list = document.getElementById("list");
+  list.replaceChildren();
+  for (const a of [...ADVISORIES].sort(SORTS[mode])) {
+    const li = el("li", a.severity);
+    const top = el("div", "top");
+    top.append(el("span", "proj", a.project), el("span", "pkg", a.pkg));
+    const label = a.severity[0].toUpperCase() + a.severity.slice(1);
+    top.append(el("span", "sev", a.cvss == null ? label : label + " · " + a.cvss.toFixed(1)));
+    const meta = el("div", "meta");
+    const link = el("a", "", a.id); link.href = a.url; link.rel = "noopener";
+    meta.append(link, el("span", "", a.cwe), el("span", "", "Fixed in " + a.fixed),
+                el("span", "", "Published " + a.published), el("span", "", "Reach: " + REACH[a.reach]));
+    if (a.vector) { const v = el("span"); v.append(el("code", "", a.vector)); meta.append(v); }
+    li.append(top, el("p", "title", a.title), meta);
+    list.append(li);
+  }
+}
+
+function stats() {
+  const box = document.getElementById("stats");
+  const add = (n, t) => { const s = el("div", "stat"); s.append(el("b", "", String(n)), el("span", "", t)); box.append(s); };
+  add(ADVISORIES.length, "published advisories");
+  add(ADVISORIES.filter(a => /^CVE-/.test(a.id)).length, "CVE IDs assigned");
+  add(ADVISORIES.filter(a => RANK[a.severity] >= 3).length, "high or critical");
+  add(new Set(ADVISORIES.map(a => a.project)).size, "projects");
+}
+
+document.querySelectorAll("button[data-sort]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("button[data-sort]").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
+  render(b.dataset.sort);
+}));
+function pipeline() {
+  const p = PIPELINE, box = document.getElementById("pipeline");
+  const row = (n, label, d) => { const r = el("div", "prow"); r.append(el("b", "", String(n)), el("span", "", label), el("em", "", d)); box.append(r); };
+  row(p.accepted.total, "accepted by maintainers, awaiting publication", p.accepted.critical + " critical");
+  row(p.review.total, "under maintainer review", p.review.critical + " critical · " + p.review.high + " high");
+}
+stats();
+pipeline();
+render("severity");
+</script>
+</body>
+</html>
