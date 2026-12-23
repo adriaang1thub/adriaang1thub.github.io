@@ -130,6 +130,12 @@ const ADVISORIES = [
 /* Reports not yet public: counts only, never project names. Update the numbers by hand. */
 const PIPELINE = { accepted: { total: 4, critical: 1, high: 1 }, review: { total: 36, critical: 5, high: 21 } };
 
+/* GitHub stars, keyed by owner/repo. Fallback values (2026-12-23); refreshed live when the page loads. */
+const STARS = { "jhuckaby/Cronicle": 5885, "prefix-dev/pixi": 8086, "albertasaftei/plumio": 141, "conda/rattler": 484,
+  "isaacs/node-tar": 938, "jdereg/json-io": 390, "clusterzx/paperless-ai": 6314, "callstack/repack": 1950 };
+const repoOf = a => new URL(a.url).pathname.split("/").slice(1, 3).join("/");
+const starText = n => "★ " + n.toLocaleString("en-US") + " stars";
+
 const RANK = { critical: 4, high: 3, medium: 2, low: 1 };
 const REACH = ["", "niche", "small", "moderate", "wide", "ecosystem-wide"];
 const SORTS = {
@@ -158,6 +164,8 @@ function render(mode) {
     const link = el("a", "", a.id); link.href = a.url; link.rel = "noopener";
     meta.append(link, el("span", "", a.cwe), el("span", "", "Fixed in " + a.fixed),
                 el("span", "", "Published " + a.published), el("span", "", "Reach: " + REACH[a.reach]));
+    const repo = repoOf(a);
+    if (STARS[repo] != null) { const st = el("span", "", starText(STARS[repo])); st.dataset.repo = repo; meta.append(st); }
     if (a.vector) { const v = el("span"); v.append(el("code", "", a.vector)); meta.append(v); }
     li.append(top, el("p", "title", a.title), meta);
     list.append(li);
@@ -186,6 +194,13 @@ function pipeline() {
 stats();
 pipeline();
 render("severity");
+for (const repo of new Set(ADVISORIES.map(repoOf))) {
+  fetch("https://api.github.com/repos/" + repo).then(r => r.ok ? r.json() : null).then(d => {
+    if (!d || typeof d.stargazers_count !== "number") return;
+    STARS[repo] = d.stargazers_count;
+    document.querySelectorAll("[data-repo]").forEach(n => { if (n.dataset.repo === repo) n.textContent = starText(STARS[repo]); });
+  }).catch(() => {});
+}
 </script>
 </body>
 </html>
